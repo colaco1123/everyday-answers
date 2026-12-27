@@ -36,12 +36,12 @@ test('Earth shadow', () => {
 // Builds a circular orbit that passes straight over a place at a time, using only the
 // geometry of the orbit, so the search is tested end to end.
 const D = Math.PI / 180;
-function overhead({ lat, lon, time, inc = 53, perDay = 15.6, name, id, rev = 100, lagSec = 0 }) {
+function overhead({ lat, lon, time, inc = 53, perDay = 15.6, name, id, rev = 100, lagSec = 0, launch = '2026-250' }) {
   const u = Math.asin(Math.sin(lat * D) / Math.sin(inc * D));
   const dl = Math.atan2(Math.cos(inc * D) * Math.sin(u), Math.cos(u));
   const lst = gstime(new Date(time)) + lon * D;
   const raan = (((lst - dl) / D) % 360 + 360) % 360, arg = ((u / D - lagSec * perDay * 360 / 86400) % 360 + 360) % 360;
-  return [name, `2026-250${id}`, new Date(time).toISOString().replace('Z', ''), perDay, 0.0001, inc, raan, 0, arg, id, rev, 0, 0, 0, 0];
+  return [name, launch + 'A', new Date(time).toISOString().replace('Z', ''), perDay, 0.0001, inc, raan, 0, arg, id, rev, 0, 0, 0, 0];
 }
 const pune = { lat: 18.53, lon: 73.85 };
 const dusk = Date.UTC(2026, 11, 27, 13, 15); // 18:45 in Pune, Sun about 9 degrees down
@@ -82,9 +82,22 @@ test('a line of lights is a fresh Starlink train, reported once', () => {
 });
 
 test('old Starlinks are counted, not listed', () => {
-  const r = identify(readSatellites([overhead({ ...pune, time: dusk, name: 'STARLINK-1', id: 50000, perDay: 15.05, rev: 9000 })]), ask({ height: 'high' }));
+  const r = identify(readSatellites([overhead({ ...pune, time: dusk, name: 'STARLINK-1', id: 50000, perDay: 15.05, launch: '2023-020' })]), ask({ height: 'high' }));
   assert.equal(r.faint, 1);
   assert.ok(!r.matches.some((m) => m.kind !== 'planet' && m.kind !== 'star' && m.kind !== 'moon'));
+});
+
+test('an old Starlink coming down with a restarted revolution counter is not a train', () => {
+  const rows = Array.from({ length: 8 }, (_, i) => overhead({ ...pune, time: dusk, name: `STARLINK-${i}`, id: 50000 + i, perDay: 15.8, rev: 600, launch: '2022-001', lagSec: i }));
+  const latest = overhead({ lat: -30, lon: -60, time: dusk, name: 'NEWEST', id: 70000, launch: '2026-296' });
+  const r = identify(readSatellites([...rows, latest], dusk), ask({ height: 'high', look: 'line' }));
+  assert.ok(!r.results.some((m) => m.kind === 'train'));
+});
+
+test('two equally good candidates are both only possible', () => {
+  const twin = iss(); twin[0] = 'TWIN'; twin[9] = 48274;
+  const r = identify(readSatellites([iss(), twin]), ask({ height: 'high', motion: 'steady', look: 'one' }));
+  assert.ok(r.matches.length >= 2 && r.matches.every((m) => m.level === 'possible'));
 });
 
 test('no direction and no height never gives a strong match', () => {

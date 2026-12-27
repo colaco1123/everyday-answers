@@ -13,14 +13,26 @@ export const compass = (az) => COMPASS[Math.round(mod(az, 360) / 45) % 8];
 export const COLUMNS = ['OBJECT_NAME', 'OBJECT_ID', 'EPOCH', 'MEAN_MOTION', 'ECCENTRICITY', 'INCLINATION', 'RA_OF_ASC_NODE',
   'ARG_OF_PERICENTER', 'MEAN_ANOMALY', 'NORAD_CAT_ID', 'REV_AT_EPOCH', 'BSTAR', 'MEAN_MOTION_DOT', 'MEAN_MOTION_DDOT'];
 
-export function readSatellites(rows) {
-  const out = [];
+/**
+ * Days since launch, from launch numbers such as 2026-181. The revolution counter would be
+ * simpler, but it restarts on some old Starlinks, which made them look brand new.
+ */
+function launchAges(rows, fetched) {
+  const split = (id) => [+id.slice(0, 4), +id.slice(5, 8)];
+  const [year, last] = rows.map((r) => split(r[1])).reduce((a, b) => (b[0] > a[0] || (b[0] === a[0] && b[1] > a[1]) ? b : a), [0, 0]);
+  const start = Date.UTC(year, 0, 1), sofar = Math.max(1, (fetched - start) / 86400000);
+  const perDay = sofar > 45 ? last / sofar : 0.85; // too few launches in January to measure
+  return (id) => { const [y, n] = split(id); return sofar + (year - y) * 365.25 - Math.min(365, n / perDay); };
+}
+
+export function readSatellites(rows, fetched = Date.now()) {
+  const out = [], age = launchAges(rows, +new Date(fetched));
   for (const row of rows) {
     const o = Object.fromEntries(COLUMNS.map((c, i) => [c, row[i]]));
     const rec = json2satrec({ ...o, EPHEMERIS_TYPE: 0, CLASSIFICATION_TYPE: 'U', ELEMENT_SET_NO: 999 });
     if (rec.error) continue;
     out.push({ rec, name: o.OBJECT_NAME, id: +o.NORAD_CAT_ID, launch: o.OBJECT_ID.slice(0, 8), perDay: +o.MEAN_MOTION,
-      daysUp: +o.REV_AT_EPOCH / +o.MEAN_MOTION, bright: row[14] === 1 });
+      daysUp: age(o.OBJECT_ID), bright: row[14] === 1 });
   }
   return out;
 }
@@ -49,8 +61,10 @@ function standardMagnitude(sat) {
   return 6;
 }
 const isStarlink = (sat) => sat.name.startsWith('STARLINK');
-/** Recently launched and still low: the period when Starlinks fly as a visible line. */
-const isFresh = (sat) => sat.daysUp < 75 && sat.perDay > 15.2;
+/** Recently launched: the period when Starlinks fly as a visible line. */
+const isFresh = (sat) => sat.daysUp < (sat.perDay > 15.4 ? 110 : 45);
+/** Settled between 480 and 570 km. Above 15.4 orbits a day it is still climbing, or coming down. */
+const isWorking = (sat) => isStarlink(sat) && !isFresh(sat) && sat.perDay <= 15.4;
 
 function apparentMagnitude(sat, look, sun, up) {
   // Phase angle at the satellite between the Sun and the observer.
@@ -135,7 +149,7 @@ export function identify(sats, q) {
     const gap = Math.acos(Math.max(-1, Math.min(1, (p.x * o.x + p.y * o.y + p.z * o.z) / r / oLen)));
     const reach = Math.acos(Math.min(1, RE / r)) + sat.perDay * 2 * Math.PI * (half / 86400000) + 0.05;
     if (gap > reach) continue;
-    if (isStarlink(sat) && !isFresh(sat)) {
+    if (isWorking(sat)) {
       const k = lookAt(sat.rec, date, observer);
       if (k && k.el > 15 && isSunlit(k.eci, sun)) faint++;
       continue; // in its working orbit, normally too dim to notice
@@ -143,7 +157,7 @@ export function identify(sats, q) {
     const points = track(sat, observer, q.time, half, sky);
     if (!points.length) continue;
     const item = { sat, points };
-    if (isStarlink(sat)) { if (!trains.has(sat.launch)) trains.set(sat.launch, []); trains.get(sat.launch).push(item); } 
+    if (isStarlink(sat) && isFresh(sat)) { if (!trains.has(sat.launch)) trains.set(sat.launch, []); trains.get(sat.launch).push(item); } 
     else results.push({ kind: 'satellite', name: sat.name, id: sat.id, points });
   }
 
@@ -176,7 +190,9 @@ export function identify(sats, q) {
   results.sort((a, b) => b.score - a.score);
   // With no direction or height given, everything overhead fits equally, so never call it strong.
   const vague = q.az == null && !q.height;
-  for (const r of results) r.level = r.score > 0.5 && !vague ? 'strong' : r.score > 0.17 ? 'possible' : 'weak';
+  // Two objects that fit about equally well mean neither can be singled out.
+  const tied = results.length > 1 && results[1].score > 0.8 * results[0].score;
+  for (const r of results) r.level = r === results[0] && r.score > 0.5 && !vague && !tied ? 'strong' : r.score > 0.17 ? 'possible' : 'weak';
   return { sunAlt, faint, results, matches: results.filter((r) => r.level !== 'weak').slice(0, 5) };
 }
 

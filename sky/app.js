@@ -31,7 +31,7 @@ async function orbitsFor(time) {
   if (!loaded.has(day.file)) {
     const r = await fetch('data/' + day.file);
     if (!r.ok) throw new Error('orbit file missing');
-    loaded.set(day.file, readSatellites((await r.json()).sats));
+    loaded.set(day.file, await r.json().then((d) => readSatellites(d.sats, d.fetched)));
   }
   return { sats: loaded.get(day.file), gapDays: Math.abs(Date.parse(day.fetched) - time) / 86400000 };
 }
@@ -104,6 +104,7 @@ function others(q, solid) {
   const notes = [];
   if (q.look === 'blink') notes.push('Regular blinking, especially red or green, is nearly always a plane or a drone. Satellites do not have lights.');
   if (q.motion === 'streak') notes.push('Something that crossed the sky in a second or two was most likely a meteor. A slow, crumbling streak lasting many seconds can be space junk burning up.');
+  if (q.look === 'line' && !solid) notes.push('A moving line of lights is usually Starlinks in the first few days after launch. New ones can take a day or two to appear in the orbit list, so try this again tomorrow.');
   if (!solid && q.motion === 'still') notes.push('A light that hung still can also be a plane flying straight at you, a drone, or a balloon.');
   if (!notes.length && solid) return [];
   if (!notes.length) notes.push('Planes, drones, balloons, lanterns and meteors are not in any orbit list, so rule those out too.');
