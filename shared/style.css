@@ -38,7 +38,7 @@ fieldset{border:0;padding:0;margin:0 0 1.1rem;min-width:0}
 .field{margin:0 0 1.1rem;min-width:0}
 .row{display:flex;flex-wrap:wrap;gap:.7rem}.row>.field{flex:1 1 8rem}
 input,select,textarea{font:inherit;color:inherit;background:var(--field);border:1px solid #7f8e9a;border-radius:9px;padding:.55rem .7rem;width:100%;min-height:46px}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent)}
+input[type=range]{padding:0;border:0;background:none;min-height:34px;display:block;accent-color:var(--accent)}
 input[type=file]{padding:.6rem}
 button,.btn{font:inherit;font-weight:650;border-radius:9px;border:1px solid #7f8e9a;background:var(--card);color:var(--ink);padding:.55rem 1rem;min-height:46px;cursor:pointer}
 button:hover{border-color:var(--ink)}
