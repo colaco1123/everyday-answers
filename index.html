@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everyday Answers</title>
+<meta name="description" content="Four free tools: identify a light in the sky, check if solar suits your roof, hear if a machine is wearing out, and find your bad charging cable.">
+<link rel="stylesheet" href="shared/style.css">
+<link rel="icon" href="icon.svg">
+<style>
+  header{padding:3.2rem 0 1rem}
+  h1{max-width:14ch}
+  ul.tools{list-style:none;margin:0;padding:0}
+  .tools a{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:1rem 2rem;align-items:center;padding:1.7rem 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+  .tools h2{font-size:clamp(1.45rem,4.2vw,2.3rem);letter-spacing:-.02em;margin:0 0 .35rem}
+  .tools a:hover h2{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.15em}
+  .tools p{color:var(--muted);margin:0}
+  .tools svg{width:100%;stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .tools .a{stroke:var(--c)}.tools .f{fill:var(--c);stroke:none}
+  @media(min-width:700px){.tools a{grid-template-columns:minmax(0,1fr) 10rem;padding:2.1rem 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Everyday Answers</h1>
+    <p class="lead">Four questions people ask all the time, each with a free tool that works it out on your phone or computer. Nothing to install and no account.</p>
+  </header>
+  <main>
+    <ul class="tools">
+      <li><a href="sky/" style="--c:var(--s1)">
+        <div><h2>What was that light in the sky?</h2><p>Say where, when and which way. See the satellites, planets and stars that fit.</p></div>
+        <svg viewBox="0 0 100 70" aria-hidden="true"><path d="M8 62h84"/><path class="a" d="M12 50Q50 -8 88 38" stroke-dasharray="1 9" stroke-width="6"/><circle class="f" cx="88" cy="38" r="6"/></svg></a></li>
+      <li><a href="roof/" style="--c:var(--s2)">
+        <div><h2>Will solar work on my roof?</h2><p>Draw your roof and what stands around it. See the shadows, the energy and the payback.</p></div>
+        <svg viewBox="0 0 100 70" aria-hidden="true"><path d="M8 62h84M16 62V34l34-20 34 20v28"/><path class="a" d="M54 22l22 13M51 27.500l22 13M58 24.500l-3.500 6M65 28.700l-3.500 6M72 32.800l-3.500 6"/></svg></a></li>
+      <li><a href="machine/" style="--c:var(--s3)">
+        <div><h2>Is my machine wearing out?</h2><p>Record a fan, pump or washing machine now and again later. Hear what changed.</p></div>
+        <svg viewBox="0 0 100 70" aria-hidden="true"><circle cx="24" cy="35" r="16"/><circle cx="24" cy="35" r="4"/><path class="a" d="M52 35h6l4-12 6 26 6-36 6 34 4-12h8"/></svg></a></li>
+      <li><a href="cable/" style="--c:#8b78ea">
+        <div><h2>Which cable is the slow one?</h2><p>Time a few minutes of charging with each cable and charger. Find the weak link.</p></div>
+        <svg viewBox="0 0 100 70" aria-hidden="true"><rect x="8" y="22" width="14" height="26" rx="3"/><path d="M22 35c22 0 8-24 24-24s6 48 18 48c10 0 6-24 16-24"/><rect class="a" x="80" y="24" width="12" height="22" rx="3"/></svg></a></li>
+    </ul>
+  </main>
+</div>
+<footer><div class="wrap">Everything is worked out inside your browser. <a href="https://github.com/colaco1123/everyday-answers">Source code</a> by Shay Colaco, MIT licence.</div></footer>
+</body>
+</html>
