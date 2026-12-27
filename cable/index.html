@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-tool="cable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which cable is the slow one?</title>
+<meta name="description" content="Time a few minutes of charging with each cable and charger you own, and find the weak link. No extra hardware.">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="icon" href="../icon.svg">
+<style>
+  .big{font-size:2.6rem;font-weight:750;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;margin:0 0 .3rem}
+  .rank{margin:0 0 1.4rem}
+  .rank div.r{margin:0 0 .8rem}
+  .rank .t{display:flex;justify-content:space-between;gap:1rem}
+  .rank .t span:last-child{white-space:nowrap}
+  .track{height:12px;background:var(--soft);border-radius:0 4px 4px 0;margin-top:.25rem}
+  .track i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
+  ol{padding-left:1.3rem;margin:0 0 1rem;max-width:42rem}ol li{margin-bottom:.35rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top"><a href="../">Everyday Answers</a></nav>
+  <h1>Which cable is the slow one?</h1>
+  <p class="lead">Charge your phone for a few minutes with each cable and charger. The page times it and finds the weak link. No extra hardware needed.</p>
+
+  <div class="cols">
+    <section class="card">
+      <form id="setup">
+        <h2>Start a test</h2>
+        <ol class="small"><li>Get the battery between 20% and 70%.</li><li>Change only one thing at a time, the cable or the charger.</li><li>Leave the phone alone while it charges, about 10 minutes.</li></ol>
+        <div class="field"><label for="cable">Cable</label><input id="cable" list="cables" maxlength="40" required placeholder="White one from the car" autocomplete="off"><datalist id="cables"></datalist></div>
+        <div class="field"><label for="charger">Charger</label><input id="charger" list="chargers" maxlength="40" required placeholder="Kitchen plug" autocomplete="off"><datalist id="chargers"></datalist></div>
+        <div class="field" id="from-field"><label for="from">Battery now (%)</label><input id="from" type="number" min="0" max="99" required inputmode="numeric"></div>
+        <p class="small" id="mode"></p>
+        <button class="go">Plugged in, start timing</button>
+      </form>
+      <form id="running" hidden>
+        <h2 id="run-title"></h2>
+        <p class="big" id="time">0:00</p>
+        <p id="progress" aria-live="polite"></p>
+        <div class="field" id="to-field"><label for="to">Battery now (%)</label><input id="to" type="number" min="0" max="100" inputmode="numeric"></div>
+        <button class="go">Finish test</button> <button type="button" id="cancel">Cancel</button>
+        <p class="small" id="run-note" style="margin-top:.8rem"></p>
+      </form>
+      <p class="small" id="status" aria-live="polite" style="margin:.8rem 0 0"></p>
+    </section>
+
+    <section class="card">
+      <h2 id="verdict" aria-live="polite">Run two tests to compare</h2>
+      <p id="next">Use the same charger and swap only the cable. That shows which cable is faster.</p>
+      <button type="button" id="demo">See it with made up results</button>
+      <div id="ranks"></div>
+      <div id="log"></div>
+    </section>
+  </div>
+
+  <details class="card"><summary>How it works, and what it cannot tell you</summary>
+    <p>Charging runs at the speed of the slowest part: the charger, the cable or the phone. The page compares cables only where the charger was the same, and chargers only where the cable was the same, so one bad part does not get another one blamed.</p>
+    <p>In Chrome and Edge on Android the page can read the battery by itself. It then times from one battery step to the next, which is more exact. On iPhones and in other browsers you type the percentage. The timer keeps going if you lock the phone.</p>
+    <p>It measures speed on your phone only. It cannot tell if a cable is fake or safe, and it cannot test data speed. Stop using any cable or charger that gets very hot, smells or sparks. Phones also slow down when they are warm or above 80%, so test in similar conditions.</p>
+  </details>
+</div>
+<footer><div class="wrap">Free and open source. No account, no tracking. Results stay in this browser. <a href="../">See the other tools</a></div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
